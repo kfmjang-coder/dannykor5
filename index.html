@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Æterna — 디지털 추모 플랫폼</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --brand:#1D9E75;--brand-l:#E1F5EE;--brand-d:#085041;--brand-m:#0F6E56;
+  --gold:#C9A84C;--gold-l:#FBF5E6;
+  --bg:#FAFAF8;--bg2:#F4F3EF;--bg3:#EEEDE8;--sur:#FFFFFF;
+  --txt:#1C1C1A;--txt2:#5C5B57;--txt3:#9C9B96;
+  --b:rgba(0,0,0,.08);--b2:rgba(0,0,0,.14);
+  --ad-bg:#FFFBF0;--ad-b:#E8C96A;--ad-t:#7A5C00;
+  --r:10px;--rl:16px;
+  --fd:'Cormorant Garamond',serif;--fb:'Noto Sans KR',sans-serif;
+  --nav:64px;--top:56px;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#141412;--bg2:#1C1C1A;--bg3:#242422;--sur:#1E1E1C;
+  --txt:#F0EFE8;--txt2:#9C9B96;--txt3:#5C5B57;
+  --b:rgba(255,255,255,.08);--b2:rgba(255,255,255,.14);
+  --brand-l:#0A2E22;--gold-l:#2A2200;
+  --ad-bg:#241E00;--ad-b:#7A5C00;--ad-t:#E8C96A;
+}}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg3);font-family:var(--fb);color:var(--txt);-webkit-font-smoothing:antialiased}
+#app{max-width:430px;min-height:100vh;margin:0 auto;background:var(--bg);display:flex;flex-direction:column}
+.ibtn{width:36px;height:36px;border-radius:50%;border:none;background:none;color:var(--txt2);font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.ibtn:hover{background:var(--bg2)}
+.screen{display:none;animation:fu .22s ease}
+.screen.on{display:block}
+@keyframes fu{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+#topbar{height:var(--top);background:var(--sur);border-bottom:.5px solid var(--b);display:flex;align-items:center;justify-content:space-between;padding:0 18px;position:sticky;top:0;z-index:100}
+.logo{font-family:var(--fd);font-size:22px;font-weight:400;color:var(--brand);letter-spacing:.04em}
+.logo-sub{font-size:9px;letter-spacing:.14em;color:var(--txt3);display:block;margin-top:-2px}
+#scroll{flex:1;overflow-y:auto;padding-bottom:calc(var(--nav)+16px);scroll-behavior:smooth}
+#scroll::-webkit-scrollbar{display:none}
+.stb{height:var(--top);background:var(--sur);border-bottom:.5px solid var(--b);display:flex;align-items:center;gap:4px;padding:0 12px;position:sticky;top:0;z-index:100}
+.stb-t{font-size:16px;font-weight:500;color:var(--txt);flex:1;text-align:center}
+.frow{display:flex;gap:6px;padding:10px 16px 8px;overflow-x:auto;border-bottom:.5px solid var(--b);background:var(--sur);scrollbar-width:none}
+.frow::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;padding:5px 13px;border-radius:20px;font-size:12px;border:.5px solid var(--b2);background:var(--bg);color:var(--txt2);cursor:pointer;font-family:var(--fb)}
+.chip.on{background:var(--brand-l);color:var(--brand-d);border-color:var(--brand);font-weight:500}
+.dday{margin:12px 14px 0;padding:12px 14px;background:var(--brand-l);border:.5px solid var(--brand);border-radius:var(--rl);display:flex;align-items:center;gap:12px;cursor:pointer}
+.dday-info{flex:1}
+.dday-title{font-size:13px;font-weight:500;color:var(--brand-d)}
+.dday-sub{font-size:11px;color:var(--brand-m);margin-top:2px}
+.dday-cta{font-size:12px;font-weight:500;color:var(--brand);border:.5px solid var(--brand);border-radius:8px;padding:5px 10px;background:var(--sur);cursor:pointer;font-family:var(--fb)}
+.sec{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 8px}
+.sec-t{font-size:13px;font-weight:500;color:var(--txt)}
+.sec-m{font-size:12px;color:var(--brand);cursor:pointer}
+.card{background:var(--sur);border:.5px solid var(--b);border-radius:var(--rl);margin:0 14px 10px;overflow:hidden;cursor:pointer;transition:transform .15s}
+.card:active{transform:scale(.985)}
+.cthumb{height:110px;background:var(--bg2);display:flex;align-items:center;justify-content:center;position:relative}
+.av{width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:24px;font-weight:300}
+.ag{background:#E1F5EE;color:#085041}.aa{background:#FBF5E6;color:#7A5C00}
+.ap{background:#EEEDFE;color:#3C3489}.ac{background:#FAECE7;color:#712B13}
+.pill{position:absolute;top:8px;right:8px;border-radius:20px;padding:3px 8px;font-size:10px;font-weight:500;font-family:var(--fb)}
+.pp{background:#EEEDFE;color:#3C3489}.pf{background:var(--bg3);color:var(--txt3);border:.5px solid var(--b2)}
+.pd{background:#FAEEDA;color:#633806}.pn{background:var(--brand-l);color:var(--brand-d)}
+.cbody{padding:10px 14px 12px}
+.cname{font-size:15px;font-weight:500;color:var(--txt);font-family:var(--fd);letter-spacing:.01em}
+.csub{font-size:11px;color:var(--txt2);margin-top:2px}
+.cstats{display:flex;align-items:center;gap:14px;margin-top:9px;padding-top:9px;border-top:.5px solid var(--b);font-size:11px;color:var(--txt3)}
+.stt{display:flex;align-items:center;gap:4px}
+.stcta{margin-left:auto;font-size:11px;font-weight:500;color:var(--brand)}
+.adc{margin:0 14px 10px;padding:10px 12px;background:var(--ad-bg);border:.5px solid var(--ad-b);border-radius:var(--rl);display:flex;align-items:center;gap:10px;position:relative}
+.adico{width:40px;height:40px;border-radius:var(--r);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.adb2{font-size:9px;color:var(--ad-t);border:.5px solid var(--ad-b);border-radius:3px;padding:1px 4px;display:inline-block;margin-bottom:3px;font-weight:500}
+.adt2{font-size:12px;font-weight:500;color:var(--ad-t)}
+.ads2{font-size:11px;color:var(--ad-t);opacity:.7;margin-top:1px}
+.adx{position:absolute;top:8px;right:8px;font-size:13px;color:var(--ad-t);opacity:.5;cursor:pointer;width:20px;height:20px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:none;border:none}
+.upbanner{margin:0 14px 12px;padding:12px 14px;background:var(--sur);border:.5px solid var(--b2);border-radius:var(--rl);display:flex;align-items:center;gap:12px;cursor:pointer}
+.upbtn{flex-shrink:0;padding:7px 13px;background:var(--brand);color:#fff;border:none;border-radius:var(--r);font-size:12px;font-weight:500;cursor:pointer;font-family:var(--fb)}
+.fabrow{display:flex;justify-content:flex-end;padding:0 14px 12px}
+.fab{display:flex;align-items:center;gap:7px;background:var(--brand);color:#fff;border:none;border-radius:28px;padding:10px 18px;font-size:13px;font-weight:500;cursor:pointer;font-family:var(--fb)}
+.dhero{background:var(--sur);border-bottom:.5px solid var(--b);padding:24px 20px 18px;text-align:center}
+.dav{width:80px;height:80px;border-radius:50%;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:30px;font-weight:300}
+.dname{font-family:var(--fd);font-size:26px;font-weight:400;letter-spacing:.02em;color:var(--txt)}
+.ddates{font-size:12px;color:var(--txt3);margin-top:4px}
+.dstats{display:flex;justify-content:center;gap:28px;margin-top:16px;padding-top:16px;border-top:.5px solid var(--b)}
+.ds{text-align:center}.dsn{font-size:18px;font-weight:500;color:var(--txt)}.dsl{font-size:10px;color:var(--txt3);margin-top:2px}
+.fgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:14px}
+.fbtn{background:var(--sur);border:.5px solid var(--b);border-radius:var(--rl);padding:12px 6px 10px;text-align:center;cursor:pointer;transition:all .15s}
+.fbtn:hover{border-color:var(--brand);background:var(--brand-l)}
+.ficon{font-size:22px;color:var(--brand);margin-bottom:5px}
+.flabel{font-size:10px;color:var(--txt2)}
+/* 갤러리 */
+.gtabs{display:flex;border-bottom:.5px solid var(--b);margin-bottom:12px}
+.gtab{flex:1;text-align:center;padding:9px 0;font-size:12px;font-weight:500;color:var(--txt3);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;font-family:var(--fb);background:none;border-top:none;border-left:none;border-right:none}
+.gtab.on{color:var(--brand);border-bottom-color:var(--brand)}
+.ggrid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+.gitem{aspect-ratio:1;background:var(--bg2);cursor:pointer;position:relative;overflow:hidden}
+.gitem:active{opacity:.75}
+.gitem img{width:100%;height:100%;object-fit:cover;display:block}
+.gph{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.gph span{font-size:10px;color:var(--txt3);text-align:center;padding:0 4px}
+.gvb{position:absolute;bottom:5px;left:5px;background:rgba(0,0,0,.55);color:#fff;font-size:9px;padding:2px 5px;border-radius:4px}
+.gdel{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.6);border:none;color:#fff;font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2;line-height:1}
+.gupload-btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:10px;padding:11px;background:var(--bg2);border:.5px dashed var(--b2);border-radius:var(--r);font-size:12px;color:var(--txt2);cursor:pointer;font-family:var(--fb);transition:all .15s;border-top:.5px dashed var(--b2)}
+.gupload-btn:hover{background:var(--brand-l);border-color:var(--brand);color:var(--brand-d)}
+/* 라이트박스 */
+.lb{display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:500;flex-direction:column;align-items:center;justify-content:center}
+.lb.on{display:flex}
+.lb-close{position:absolute;top:16px;right:16px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.15);border:none;color:#fff;font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.lb-img{max-width:92vw;max-height:70vh;object-fit:contain;border-radius:8px}
+.lb-cap{margin-top:14px;text-align:center;padding:0 24px}
+.lb-cap-t{font-size:14px;color:#fff;font-weight:500}
+.lb-cap-d{font-size:12px;color:rgba(255,255,255,.5);margin-top:4px}
+.lb-nav{display:flex;gap:12px;margin-top:16px;align-items:center}
+.lbnbtn{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.15);border:none;color:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.lb-cnt{font-size:12px;color:rgba(255,255,255,.5);min-width:48px;text-align:center}
+/* 업로드 모달 */
+.umodal{display:none;position:fixed;inset:0;z-index:400;background:rgba(0,0,0,.6);align-items:flex-end;justify-content:center}
+.umodal.on{display:flex}
+.usheet{background:var(--bg);border-radius:20px 20px 0 0;width:100%;max-width:430px;margin:0 auto;padding-bottom:32px;transform:translateY(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);max-height:90vh;overflow-y:auto}
+.umodal.on .usheet{transform:translateY(0)}
+.udrop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:140px;border:1.5px dashed var(--b2);border-radius:14px;background:var(--bg2);cursor:pointer;padding:20px;text-align:center;transition:all .15s}
+.udrop.drag,.udrop:hover{border-color:var(--brand);background:var(--brand-l)}
+.uprev{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
+.uprev-item{aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--bg2)}
+.uprev-item img{width:100%;height:100%;object-fit:cover}
+.uinput{width:100%;border:.5px solid var(--b2);border-radius:10px;padding:9px 12px;font-size:14px;background:var(--bg);color:var(--txt);outline:none;font-family:var(--fb)}
+.uinput:focus{border-color:var(--brand)}
+.uinput::placeholder{color:var(--txt3)}
+.usubmit{width:100%;margin-top:16px;padding:13px;background:var(--brand);color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:500;cursor:pointer;font-family:var(--fb);opacity:.4;transition:opacity .15s,background .15s}
+.usubmit:not([disabled]){opacity:1}
+.usubmit:hover:not([disabled]){background:var(--brand-m)}
+/* AI */
+.aihdr{background:var(--brand);padding:14px 16px;display:flex;align-items:center;gap:10px}
+.aidot{width:8px;height:8px;border-radius:50%;background:#9FE1CB}
+.chatarea{padding:14px;display:flex;flex-direction:column;gap:10px;min-height:280px}
+.msg{max-width:85%;padding:10px 13px;border-radius:14px;font-size:13px;line-height:1.55;font-family:var(--fb)}
+.mai{background:var(--sur);border:.5px solid var(--b);color:var(--txt);border-bottom-left-radius:4px;align-self:flex-start}
+.mu{background:var(--brand);color:#fff;border-bottom-right-radius:4px;align-self:flex-end}
+.typing{display:flex;gap:4px;align-items:center;padding:10px 13px;background:var(--sur);border:.5px solid var(--b);border-radius:14px;border-bottom-left-radius:4px;align-self:flex-start}
+.tdot{width:6px;height:6px;border-radius:50%;background:var(--txt3);animation:tb .9s infinite}
+.tdot:nth-child(2){animation-delay:.15s}.tdot:nth-child(3){animation-delay:.3s}
+@keyframes tb{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-6px)}}
+.qc{padding:6px 11px;background:var(--bg2);border:.5px solid var(--b2);border-radius:20px;font-size:12px;color:var(--txt2);cursor:pointer;font-family:var(--fb)}
+.qc:hover{background:var(--brand-l);border-color:var(--brand);color:var(--brand-d)}
+.chatin{flex:1;border:.5px solid var(--b2);border-radius:22px;padding:9px 14px;font-size:13px;background:var(--bg2);color:var(--txt);outline:none;font-family:var(--fb)}
+.chatin:focus{border-color:var(--brand)}
+.chatin::placeholder{color:var(--txt3)}
+.chatsend{width:36px;height:36px;border-radius:50%;background:var(--brand);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;font-size:15px;flex-shrink:0;align-self:center}
+/* 캘린더 */
+.calhdr{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px}
+.calmon{font-family:var(--fd);font-size:20px;font-weight:400;color:var(--txt)}
+.calnbtn{width:34px;height:34px;border-radius:50%;border:.5px solid var(--b2);background:var(--sur);color:var(--txt2);font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.calwds{display:grid;grid-template-columns:repeat(7,1fr);padding:0 10px;margin-bottom:4px}
+.calwd{text-align:center;font-size:10px;font-weight:500;color:var(--txt3);padding:4px 0}
+.calwd:first-child{color:#E24B4A}.calwd:last-child{color:#378ADD}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);padding:0 10px;gap:2px}
+.cald{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:50%;cursor:pointer;position:relative;font-size:13px;color:var(--txt);transition:background .12s}
+.cald:hover{background:var(--bg2)}
+.cald.emp{cursor:default;pointer-events:none}
+.cald.tod{background:var(--brand-l);color:var(--brand-d);font-weight:500}
+.cald.hev::after{content:'';position:absolute;bottom:3px;width:4px;height:4px;border-radius:50%;background:var(--brand)}
+.cald.hev.urg::after{background:#E24B4A}
+.cald.sun{color:#E24B4A}.cald.sat{color:#378ADD}
+.cald.tod.sun,.cald.tod.sat{color:var(--brand-d)}
+.calleg{display:flex;gap:14px;padding:8px 16px 12px;border-top:.5px solid var(--b);margin-top:6px}
+.callegi{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--txt3)}
+.callegdot{width:6px;height:6px;border-radius:50%}
+.calsum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 14px;border-bottom:.5px solid var(--b)}
+.calscard{background:var(--bg2);border-radius:var(--r);padding:10px 8px;text-align:center}
+.calsn{font-size:20px;font-weight:500;color:var(--txt)}.calsl{font-size:10px;color:var(--txt3);margin-top:2px}
+.upsec{padding:0 14px 14px}
+.upt{font-size:12px;font-weight:500;color:var(--txt3);letter-spacing:.06em;text-transform:uppercase;padding:14px 0 10px;border-bottom:.5px solid var(--b);margin-bottom:2px}
+.evrow{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:.5px solid var(--b);cursor:pointer}
+.evrow:last-child{border-bottom:none}.evrow:active{opacity:.7}
+.evdb{width:44px;flex-shrink:0;text-align:center;background:var(--bg2);border-radius:var(--r);padding:6px 4px;border:.5px solid var(--b)}
+.evdb.urg2{background:#FCEBEB;border-color:#E24B4A}.evdb.tod2{background:var(--brand-l);border-color:var(--brand)}
+.evmon{font-size:9px;color:var(--txt3);letter-spacing:.04em;text-transform:uppercase}
+.evdb.urg2 .evmon{color:#A32D2D}.evdb.tod2 .evmon{color:var(--brand-m)}
+.evday{font-size:18px;font-weight:500;color:var(--txt);line-height:1.2}
+.evdb.urg2 .evday{color:#A32D2D}.evdb.tod2 .evday{color:var(--brand-d)}
+.evinfo{flex:1}
+.evname{font-size:14px;font-weight:500;color:var(--txt);font-family:var(--fd);letter-spacing:.01em}
+.evmeta{font-size:11px;color:var(--txt2);margin-top:3px}
+.evdd{font-size:12px;font-weight:500;padding:3px 8px;border-radius:20px;flex-shrink:0}
+.ddt{background:var(--brand);color:#fff}.dds2{background:#FCEBEB;color:#A32D2D}
+.ddw{background:#FAEEDA;color:#633806}.ddn{background:var(--bg2);color:var(--txt3)}
+.evav{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:15px;flex-shrink:0}
+/* 요금제 */
+.plcard{margin:0 14px 10px;border:.5px solid var(--b2);border-radius:var(--rl);overflow:hidden;background:var(--sur)}
+.plcard.feat{border-color:var(--brand);border-width:1.5px}
+.plhdr{padding:14px 16px 10px;background:var(--bg2);position:relative}
+.plcard.feat .plhdr{background:var(--brand-l)}
+.plcard.ete .plhdr{background:var(--gold-l)}
+.plpop{position:absolute;top:12px;right:12px;background:#EEEDFE;color:#3C3489;font-size:10px;font-weight:500;padding:3px 8px;border-radius:10px}
+.plname{font-size:16px;font-weight:500;color:var(--txt);font-family:var(--fd)}.plprice{font-size:24px;font-weight:500;color:var(--txt);margin-top:3px}
+.plprice span{font-size:13px;font-weight:400;color:var(--txt2)}
+.plfeats{padding:10px 16px}
+.plft{display:flex;align-items:center;gap:9px;padding:5px 0;font-size:13px;color:var(--txt)}
+.fck{color:var(--brand);font-size:15px}.fno{color:var(--txt3);font-size:15px}
+.plcta{display:block;width:calc(100% - 32px);margin:0 16px 14px;padding:11px;background:var(--brand);color:#fff;border:none;border-radius:var(--r);font-size:14px;font-weight:500;cursor:pointer;font-family:var(--fb);text-align:center}
+.plcta.sec{background:var(--bg2);color:var(--txt2);border:.5px solid var(--b2)}
+.plcta.ete{background:var(--gold)}
+/* 설정 */
+.sts{padding:14px 16px 6px;font-size:11px;font-weight:500;color:var(--txt3);letter-spacing:.06em;text-transform:uppercase}
+.str{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:.5px solid var(--b);cursor:pointer;background:var(--sur);transition:background .12s}
+.str:hover{background:var(--bg2)}
+.sico{width:34px;height:34px;border-radius:var(--r);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.slbl{font-size:14px;color:var(--txt)}.ssub{font-size:11px;color:var(--txt2);margin-top:1px}.sr{margin-left:auto;font-size:14px;color:var(--txt3)}
+.tog{width:44px;height:26px;border-radius:13px;background:var(--b2);position:relative;cursor:pointer;border:none;transition:background .2s;flex-shrink:0;margin-left:auto}
+.tog.on{background:var(--brand)}
+.togk{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}
+.tog.on .togk{transform:translateX(18px)}
+/* 하단 탭 */
+#bnav{height:var(--nav);background:var(--sur);border-top:.5px solid var(--b);display:flex;position:sticky;bottom:0;z-index:100}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;padding:6px 0 10px;border:none;background:none}
+.nico{font-size:22px;color:var(--txt3);transition:color .15s}
+.nico.on{color:var(--brand)}
+.nlbl{font-size:10px;color:var(--txt3);font-family:var(--fb)}
+.nlbl.on{color:var(--brand);font-weight:500}
+/* 타임라인 */
+.tli{display:flex;gap:12px;padding:0 0 16px;position:relative}
+.tli::before{content:'';position:absolute;left:5px;top:14px;width:1px;bottom:0;background:var(--b2)}
+.tli:last-child::before{display:none}
+.tldot{width:11px;height:11px;border-radius:50%;background:var(--brand);flex-shrink:0;margin-top:3px;border:2px solid var(--bg);box-shadow:0 0 0 1px var(--brand)}
+.tlc{flex:1}
+.tlt{font-size:13px;font-weight:500;color:var(--txt)}.tls{font-size:12px;color:var(--txt2);margin-top:2px}.tld{font-size:11px;color:var(--txt3);margin-top:3px}
+.tri{display:flex;gap:10px;padding:10px 0;border-bottom:.5px solid var(--b)}
+.tri:last-child{border-bottom:none}
+.tav2{width:34px;height:34px;border-radius:50%;background:var(--bg2);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;color:var(--txt2);flex-shrink:0;font-family:var(--fd)}
+.tn{font-size:13px;font-weight:500;color:var(--txt)}.tm{font-size:12px;color:var(--txt2);margin-top:3px;line-height:1.5}.tt{font-size:11px;color:var(--txt3);margin-top:4px}
+.sp{height:16px}.dvd{height:8px;background:var(--bg2);border-top:.5px solid var(--b);border-bottom:.5px solid var(--b)}
+.dsec{padding:0 14px}.dsec-t{font-size:12px;font-weight:500;color:var(--txt3);letter-spacing:.06em;text-transform:uppercase;padding:14px 0 8px;border-bottom:.5px solid var(--b);margin-bottom:10px}
+</style>
+</head>
+<body>
+<div id="app">
+
+<div id="topbar">
+  <div><span class="logo">Æterna</span><span class="logo-sub">디지털 추모 플랫폼</span></div>
+  <div style="display:flex;gap:4px">
+    <button class="ibtn" onclick="alert('알림이 없습니다.')">🔔</button>
+    <button class="ibtn" onclick="alert('검색 준비 중입니다.')">🔍</button>
+  </div>
+</div>
+
+<div id="scroll">
+
+<!-- 홈 -->
+<div id="s-home" class="screen on">
+  <div class="frow">
+    <div class="chip on" onclick="chipSel(this)">전체</div>
+    <div class="chip" onclick="chipSel(this)">내 추모관</div>
+    <div class="chip" onclick="chipSel(this)">이번 주 기일</div>
+    <div class="chip" onclick="chipSel(this)">주변</div>
+    <div class="chip" onclick="chipSel(this)">최신</div>
+  </div>
+  <div class="dday" onclick="openDetail('kim')">
+    <span style="font-size:22px;color:var(--brand)">📅</span>
+    <div class="dday-info"><div class="dday-title">故 김민준 기일 D-2</div><div class="dday-sub">5월 18일 · AR 추모 준비하기</div></div>
+    <button class="dday-cta">추모하기</button>
+  </div>
+  <div class="sec"><span class="sec-t">내 추모관</span><span class="sec-m">전체 보기</span></div>
+  <div class="card" onclick="openDetail('kim')">
+    <div class="cthumb"><div class="av ag">김</div><span class="pill pp">프리미엄</span></div>
+    <div class="cbody"><div class="cname">故 김민준</div><div class="csub">1942 — 2021 · 아버지</div>
+    <div class="cstats"><div class="stt">🤍 128</div><div class="stt">💬 47</div><div class="stt">🌱 나무 3</div></div></div>
+  </div>
+  <div class="adc" id="ad1">
+    <div class="adico" style="background:#FBF5E6">🌸</div>
+    <div style="flex:1"><span class="adb2">광고 · 맞춤 추모</span><div class="adt2">꽃배달 — 기일 추모 꽃다발</div><div class="ads2">당일 배송 · 추모 전용 패키지</div></div>
+    <button class="adx" onclick="document.getElementById('ad1').remove()">✕</button>
+  </div>
+  <div class="sec"><span class="sec-t">이번 주 기일</span><span class="sec-m" onclick="goScreen('calendar')">캘린더 보기</span></div>
+  <div class="card" onclick="openDetail('park')">
+    <div class="cthumb"><div class="av aa">박</div><span class="pill pd">D-2</span></div>
+    <div class="cbody"><div class="cname">故 박순자</div><div class="csub">1938 — 2019 · 외할머니 · 5월 18일</div>
+    <div class="cstats"><div class="stt">🤍 92</div><div class="stt">💬 31</div><div class="stt">🌱 나무 7</div><div class="stcta">AR 추모 →</div></div></div>
+  </div>
+  <div class="card" onclick="openDetail('lee')">
+    <div class="cthumb"><div class="av ap">이</div><span class="pill pf">무료</span></div>
+    <div class="cbody"><div class="cname">故 이정희</div><div class="csub">1955 — 2023 · 지인 · 5월 19일</div>
+    <div class="cstats"><div class="stt">🤍 34</div><div class="stt">💬 12</div></div></div>
+  </div>
+  <div class="adc" id="ad2">
+    <div class="adico" style="background:#E1F5EE">📋</div>
+    <div style="flex:1"><span class="adb2">광고 · 법률</span><div class="adt2">유언장 간편 작성 서비스</div><div class="ads2">법무사 공증 · 온라인 완결</div></div>
+    <button class="adx" onclick="document.getElementById('ad2').remove()">✕</button>
+  </div>
+  <div class="upbanner" onclick="goScreen('plan')">
+    <div style="flex:1"><div style="font-size:13px;font-weight:500;color:var(--txt)">광고 없이 추모하세요</div><div style="font-size:11px;color:var(--txt2);margin-top:2px">월 9,900원 · 광고 완전 제거 + AR 추모</div></div>
+    <button class="upbtn">업그레이드</button>
+  </div>
+  <div class="sec"><span class="sec-t">주변 추모관</span><span class="sec-m">지도 보기</span></div>
+  <div class="card" onclick="openDetail('choi')">
+    <div class="cthumb"><div class="av ac">최</div><span class="pill pn">신규</span></div>
+    <div class="cbody"><div class="cname">故 최영국</div><div class="csub">1950 — 2024 · 성남시 분당구 · 0.8km</div>
+    <div class="cstats"><div class="stt">🤍 8</div><div class="stt">💬 3</div><div class="stcta" style="color:var(--txt3)">📍 0.8km</div></div></div>
+  </div>
+  <div class="fabrow"><button class="fab" onclick="alert('추모관 만들기 준비 중입니다.')">＋ 추모관 만들기</button></div>
+</div>
+
+<!-- 추모관 상세 -->
+<div id="s-detail" class="screen">
+  <div class="stb">
+    <button class="ibtn" onclick="goScreen('home')">←</button>
+    <span class="stb-t" id="detail-title">추모관</span>
+    <button class="ibtn" onclick="alert('공유 준비 중입니다.')">⬆</button>
+  </div>
+  <div id="detail-content"></div>
+</div>
+
+<!-- AI 대화 -->
+<div id="s-ai" class="screen">
+  <div class="stb"><button class="ibtn" onclick="goScreen('detail')">←</button><span class="stb-t">AI 생애복원 · Living Memory</span><div style="width:36px"></div></div>
+  <div class="aihdr">
+    <div class="aidot"></div>
+    <div><div style="font-size:14px;font-weight:500;color:#fff">故 김민준 — AI 메모리</div><div style="font-size:11px;color:#9FE1CB;margin-top:1px">생전 기록 기반 · Claude AI 구동</div></div>
+  </div>
+  <div class="chatarea" id="chatmsgs">
+    <div class="msg mai">안녕하세요. 저는 아버지의 생전 기록을 바탕으로 만들어진 AI 메모리입니다. 어떤 이야기를 나눌까요?</div>
+  </div>
+  <div style="padding:0 14px 12px">
+    <div style="font-size:11px;color:var(--txt3);margin-bottom:8px">자주 묻는 질문</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px">
+      <div class="qc" onclick="quickAsk('아버지가 가장 좋아하셨던 것은 무엇인가요?')">좋아하신 것</div>
+      <div class="qc" onclick="quickAsk('자식들에게 하고 싶은 말씀이 있으신가요?')">남기고 싶은 말</div>
+      <div class="qc" onclick="quickAsk('젊은 시절 꿈이 무엇이었나요?')">젊은 시절 꿈</div>
+      <div class="qc" onclick="quickAsk('가장 행복했던 순간은 언제인가요?')">행복했던 순간</div>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;padding:10px 14px;border-top:.5px solid var(--b);background:var(--sur)">
+    <input class="chatin" id="chatin" placeholder="아버지께 여쭤보세요..." onkeydown="if(event.key==='Enter')sendChat()">
+    <button class="chatsend" onclick="sendChat()">➤</button>
+  </div>
+  <div style="padding:8px 14px 14px;font-size:11px;color:var(--txt3);line-height:1.5">⚠ AI가 생성한 내용입니다. 실제 고인의 발언이 아닙니다.</div>
+</div>
+
+<!-- AR -->
+<div id="s-ar" class="screen">
+  <div class="stb"><button class="ibtn" onclick="goScreen('detail')">←</button><span class="stb-t">AR 추모 · Ceremony Spot</span><div style="width:36px"></div></div>
+  <div style="margin:14px;background:var(--bg2);border:.5px solid var(--b2);border-radius:var(--rl);overflow:hidden">
+    <div style="height:180px;background:var(--bg3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;position:relative;border-bottom:.5px solid var(--b);cursor:pointer" onclick="alert('실제 앱에서는 카메라가 활성화됩니다.')">
+      <div style="position:absolute;top:10px;left:10px;background:var(--brand);color:#fff;font-size:10px;font-weight:500;padding:3px 8px;border-radius:20px">AR LIVE</div>
+      <div style="font-size:42px;color:var(--brand);opacity:.5">◈</div>
+      <div style="font-size:12px;color:var(--txt3)">카메라를 켜서 AR 추모 공간을 열어보세요</div>
+    </div>
+    <div style="padding:10px 14px;display:flex;justify-content:space-between;font-size:12px;color:var(--txt2)"><span>현재 위치에서 추모 가능</span><span style="color:var(--brand);font-weight:500">시작하기 →</span></div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:8px;padding:0 14px 14px">
+    <div style="display:flex;align-items:center;gap:12px;background:var(--sur);border:.5px solid var(--b);border-radius:var(--rl);padding:12px 14px">
+      <span style="font-size:20px;color:var(--brand)">🌱</span>
+      <div style="flex:1"><div style="font-size:13px;font-weight:500;color:var(--txt)">AR 헌화 → 나무 심기</div><div style="font-size:11px;color:var(--txt2)">AR로 꽃을 올리면 실제 나무 1그루 기부</div></div>
+      <button style="background:var(--brand);color:#fff;border:none;border-radius:var(--r);padding:6px 12px;font-size:12px;font-weight:500;cursor:pointer;font-family:var(--fb)" onclick="alert('AR 헌화 완료! 고인의 이름으로 나무 1그루가 심어집니다.')">헌화</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;background:var(--sur);border:.5px solid var(--b);border-radius:var(--rl);padding:12px 14px">
+      <span style="font-size:20px;color:var(--brand)">📍</span><div style="flex:1"><div style="font-size:13px;font-weight:500;color:var(--txt)">GPS 장소 추모</div><div style="font-size:11px;color:var(--txt2)">자주 가시던 곳 방문 시 자동 알림</div></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;background:var(--sur);border:.5px solid var(--b);border-radius:var(--rl);padding:12px 14px">
+      <span style="font-size:20px;color:var(--brand)">👥</span><div style="flex:1"><div style="font-size:13px;font-weight:500;color:var(--txt)">가족 동시 추모</div><div style="font-size:11px;color:var(--txt2)">세계 어디서든 같은 AR 공간에서</div></div>
+      <span style="background:#EEEDFE;color:#3C3489;font-size:10px;padding:3px 8px;border-radius:10px;font-weight:500">프리미엄</span>
+    </div>
+  </div>
+</div>
+
+<!-- 기일 캘린더 -->
+<div id="s-calendar" class="screen">
+  <div class="stb"><div style="width:36px"></div><span class="stb-t">기일 캘린더</span><button class="ibtn" onclick="alert('기일 추가 준비 중입니다.')">＋</button></div>
+  <div class="calsum">
+    <div class="calscard"><div class="calsn" style="color:#E24B4A">2</div><div class="calsl">이번 달 기일</div></div>
+    <div class="calscard"><div class="calsn" style="color:var(--brand)">2</div><div class="calsl">D-7 이내</div></div>
+    <div class="calscard"><div class="calsn">4</div><div class="calsl">전체 기일</div></div>
+  </div>
+  <div class="calhdr">
+    <button class="calnbtn" onclick="calNav(-1)">‹</button>
+    <div class="calmon" id="calmonlbl">2026년 5월</div>
+    <button class="calnbtn" onclick="calNav(1)">›</button>
+  </div>
+  <div class="calwds"><div class="calwd">일</div><div class="calwd">월</div><div class="calwd">화</div><div class="calwd">수</div><div class="calwd">목</div><div class="calwd">금</div><div class="calwd">토</div></div>
+  <div class="calgrid" id="calgrid"></div>
+  <div class="calleg">
+    <div class="callegi"><div class="callegdot" style="background:#E24B4A"></div>D-7 이내</div>
+    <div class="callegi"><div class="callegdot" style="background:var(--brand)"></div>기일 있음</div>
+    <div class="callegi"><div class="callegdot" style="background:var(--bg3);border:.5px solid var(--b2)"></div>오늘</div>
+  </div>
+  <div style="height:.5px;background:var(--b)"></div>
+  <div class="upsec"><div class="upt">다가오는 기일</div><div id="uplist"></div></div>
+  <div class="adc" id="calad" style="margin:0 14px 14px">
+    <div class="adico" style="background:#FBF5E6">🌸</div>
+    <div style="flex:1"><span class="adb2">광고 · 기일 맞춤</span><div class="adt2">꽃배달 — 기일 당일 배송 예약</div><div class="ads2">D-3 사전 주문 시 10% 할인</div></div>
+    <button class="adx" onclick="document.getElementById('calad').remove()">✕</button>
+  </div>
+  <div class="sp"></div>
+</div>
+
+<!-- 요금제 -->
+<div id="s-plan" class="screen">
+  <div class="stb"><button class="ibtn" onclick="goScreen('home')">←</button><span class="stb-t">요금제</span><div style="width:36px"></div></div>
+  <div style="padding:16px 16px 8px;font-size:13px;color:var(--txt2);line-height:1.6">광고 없는 추모 환경을 원하시면 프리미엄으로 업그레이드하세요.</div>
+  <div class="sp"></div>
+  <div class="plcard"><div class="plhdr"><div class="plname">베이직</div><div class="plprice">무료 <span>· 광고 포함</span></div></div><div class="plfeats"><div class="plft"><span class="fck">✓</span> 추모관 1개</div><div class="plft"><span class="fck">✓</span> 사진 업로드</div><div class="plft"><span class="fno">✕</span> AR 추모</div><div class="plft"><span class="fno">✕</span> AI 생애복원</div></div><button class="plcta sec">현재 플랜</button></div>
+  <div class="plcard feat"><div class="plhdr"><div class="plpop">인기</div><div class="plname">패밀리</div><div class="plprice">9,900 <span>원/월 · 광고 제거</span></div></div><div class="plfeats"><div class="plft"><span class="fck">✓</span> 추모관 5개</div><div class="plft"><span class="fck">✓</span> 동영상 업로드</div><div class="plft"><span class="fck">✓</span> AR 추모 (기본)</div><div class="plft"><span class="fck">✓</span> 광고 완전 제거</div><div class="plft"><span class="fno">✕</span> AI 생애복원</div></div><button class="plcta" onclick="alert('결제 기능 준비 중입니다.')">업그레이드</button></div>
+  <div class="plcard"><div class="plhdr"><div class="plname">레거시</div><div class="plprice">29,900 <span>원/월</span></div></div><div class="plfeats"><div class="plft"><span class="fck">✓</span> 무제한 추모관</div><div class="plft"><span class="fck">✓</span> AI 생애복원</div><div class="plft"><span class="fck">✓</span> 멀티유저 AR</div><div class="plft"><span class="fck">✓</span> 광고 완전 제거</div></div><button class="plcta" onclick="alert('결제 기능 준비 중입니다.')">업그레이드</button></div>
+  <div class="plcard ete"><div class="plhdr"><div class="plname" style="color:var(--gold)">이터널</div><div class="plprice">499,000 <span>원 일시불</span></div></div><div class="plfeats"><div class="plft"><span class="fck">✓</span> 레거시 전체 포함</div><div class="plft"><span class="fck">✓</span> 100년 영구 보존</div><div class="plft"><span class="fck">✓</span> 블록체인 NFT</div><div class="plft"><span class="fck">✓</span> 전담 큐레이터</div></div><button class="plcta ete" onclick="alert('문의: contact@eterna.kr')">영구 보존하기</button></div>
+  <div class="sp"></div>
+</div>
+
+<!-- 설정 -->
+<div id="s-settings" class="screen">
+  <div class="stb"><div style="width:36px"></div><span class="stb-t">설정</span><div style="width:36px"></div></div>
+  <div class="sts">계정</div>
+  <div class="str" onclick="alert('준비 중입니다.')"><div class="sico" style="background:#E1F5EE">👤</div><div style="flex:1"><div class="slbl">프로필 편집</div><div class="ssub">이름·사진 변경</div></div><span class="sr">›</span></div>
+  <div class="str" onclick="goScreen('plan')"><div class="sico" style="background:#EEEDFE">⭐</div><div style="flex:1"><div class="slbl">요금제</div><div class="ssub">베이직 (무료)</div></div><span class="sr">›</span></div>
+  <div class="sts">알림</div>
+  <div class="str"><div class="sico" style="background:#FAEEDA">🔔</div><div style="flex:1"><div class="slbl">기일 알림</div><div class="ssub">D-7, D-1, 당일</div></div><button class="tog on" onclick="this.classList.toggle('on')"><div class="togk"></div></button></div>
+  <div class="str"><div class="sico" style="background:#E1F5EE">📍</div><div style="flex:1"><div class="slbl">GPS 추모 알림</div><div class="ssub">고인의 장소 방문 시</div></div><button class="tog on" onclick="this.classList.toggle('on')"><div class="togk"></div></button></div>
+  <div class="sts">광고 · 개인정보</div>
+  <div class="str"><div class="sico" style="background:var(--bg2)">📢</div><div style="flex:1"><div class="slbl">맞춤형 광고</div><div class="ssub">추모 맥락 광고 허용</div></div><button class="tog on" onclick="this.classList.toggle('on')"><div class="togk"></div></button></div>
+  <div class="str" onclick="alert('개인정보 처리방침입니다.')"><div class="sico" style="background:var(--bg2)">🔒</div><div style="flex:1"><div class="slbl">개인정보 처리방침</div></div><span class="sr">›</span></div>
+  <div class="sp"></div>
+</div>
+
+</div><!-- /scroll -->
+
+<!-- 라이트박스 -->
+<div class="lb" id="lb">
+  <button class="lb-close" onclick="closeLb()">✕</button>
+  <div id="lb-media"></div>
+  <div class="lb-cap"><div class="lb-cap-t" id="lb-title"></div><div class="lb-cap-d" id="lb-date"></div></div>
+  <div class="lb-nav">
+    <button class="lbnbtn" onclick="lbNav(-1)">‹</button>
+    <div class="lb-cnt" id="lb-cnt"></div>
+    <button class="lbnbtn" onclick="lbNav(1)">›</button>
+  </div>
+</div>
+
+<!-- 업로드 모달 -->
+<div class="umodal" id="umodal">
+  <div class="usheet">
+    <div style="display:flex;justify-content:center;padding:12px 0 4px"><div style="width:36px;height:4px;border-radius:2px;background:var(--b2)"></div></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 18px 12px;border-bottom:.5px solid var(--b)">
+      <span style="font-size:16px;font-weight:500;color:var(--txt)">사진 추가</span>
+      <button class="ibtn" onclick="closeUpload()">✕</button>
+    </div>
+    <div style="padding:16px 18px 0">
+      <div class="udrop" id="udrop">
+        <div style="width:48px;height:48px;border-radius:50%;background:var(--brand-l);display:flex;align-items:center;justify-content:center;font-size:22px">📷</div>
+        <div>
+          <div style="font-size:14px;font-weight:500;color:var(--txt)">사진을 선택하세요</div>
+          <div style="font-size:12px;color:var(--txt3);margin-top:3px">JPG, PNG, WEBP · 여러 장 가능</div>
+        </div>
+        <!-- input은 드롭존 밖에 둠 — label 이중클릭 방지 -->
+      </div>
+      <input id="ufile" type="file" accept="image/*" multiple style="display:none">
+      <div class="uprev" id="uprev"></div>
+      <div style="margin-top:14px;display:flex;flex-direction:column;gap:10px">
+        <div><div style="font-size:12px;font-weight:500;color:var(--txt2);margin-bottom:5px">사진 설명</div><input class="uinput" id="ulabel" type="text" placeholder="예: 가족 여행, 생신 잔치…"></div>
+        <div><div style="font-size:12px;font-weight:500;color:var(--txt2);margin-bottom:5px">촬영 날짜</div><input class="uinput" id="udate" type="text" placeholder="예: 2018년 여름, 2005년 추석…"></div>
+      </div>
+      <button class="usubmit" id="usubmit" disabled onclick="doUpload()">갤러리에 추가</button>
+    </div>
+  </div>
+</div>
+
+<!-- 하단 탭 -->
+<div id="bnav">
+  <button class="ni" id="nav-home" onclick="goScreen('home')"><span class="nico on">🏠</span><span class="nlbl on">홈</span></button>
+  <button class="ni" id="nav-detail" onclick="goScreen('detail')"><span class="nico">🕯</span><span class="nlbl">추모관</span></button>
+  <button class="ni" id="nav-calendar" onclick="goScreen('calendar')"><span class="nico">📅</span><span class="nlbl">기일</span></button>
+  <button class="ni" id="nav-plan" onclick="goScreen('plan')"><span class="nico">⭐</span><span class="nlbl">플랜</span></button>
+  <button class="ni" id="nav-settings" onclick="goScreen('settings')"><span class="nico">⚙️</span><span class="nlbl">설정</span></button>
+</div>
+
+</div><!-- /app -->
+
+<script>
+/* ── 데이터 ── */
+const MEM={
+  kim:{name:'故 김민준',life:'1942. 3. 12 — 2021. 5. 14',av:'ag',ini:'김',hearts:128,msgs:47,trees:3,
+    media:[
+      {type:'photo',label:'가족 사진',date:'2018년 여름',color:'#C8DDD0',ico:'👨‍👩‍👧‍👦'},
+      {type:'photo',label:'텃밭에서',date:'2019년 봄',color:'#D4E8C8',ico:'🌱'},
+      {type:'video',label:'손자 돌잔치',date:'2016년',color:'#E8E0C8',ico:'🎂',dur:'2:34'},
+      {type:'photo',label:'칠순 잔치',date:'2012년',color:'#C8D8E8',ico:'🎉'},
+      {type:'video',label:'마지막 추석',date:'2020년',color:'#D8C8E8',ico:'🌕',dur:'1:12'},
+    ],
+    tl:[{y:'1942년 3월',t:'경북 안동에서 출생',s:'7남매 중 장남'},{y:'1965년',t:'군 복무 후 상경',s:'서울에서 직장 생활'},{y:'1968년',t:'결혼',s:'슬하 2남 1녀'},{y:'2010년',t:'은퇴 후 텃밭 농사',s:'손자들과 마지막 10년'}],
+    tr:[{av:'연',name:'김서연',msg:'아버지, 오늘도 보고 싶어요. 텃밭에 상추가 잘 자라고 있어요.',time:'2시간 전'},{av:'혁',name:'박준혁',msg:'장인어른, 따님 잘 모시겠습니다. 편히 쉬세요.',time:'어제'}]},
+  park:{name:'故 박순자',life:'1938. 7. 3 — 2019. 5. 18',av:'aa',ini:'박',hearts:92,msgs:31,trees:7,
+    media:[{type:'photo',label:'가족 모임',date:'2010년 설날',color:'#E8DCC8',ico:'🏠'},{type:'photo',label:'꽃밭에서',date:'2016년 봄',color:'#E8C8D0',ico:'🌸'},{type:'video',label:'팔순 잔치',date:'2018년',color:'#D8C8E8',ico:'🎊',dur:'3:45'}],
+    tl:[{y:'1938년',t:'전북 전주 출생',s:'장녀'},{y:'1960년',t:'결혼',s:'슬하 3녀'}],
+    tr:[{av:'지',name:'이지은',msg:'할머니, 잔치국수 맛이 아직도 생각나요.',time:'1일 전'}]},
+  lee:{name:'故 이정희',life:'1955. 11. 22 — 2023. 5. 19',av:'ap',ini:'이',hearts:34,msgs:12,trees:0,
+    media:[{type:'photo',label:'교직 시절',date:'1995년',color:'#D0C8E8',ico:'📚'}],
+    tl:[{y:'1955년',t:'서울 출생',s:''},{y:'1978년',t:'교직 생활 시작',s:'30년간 중학교 국어 교사'}],
+    tr:[{av:'현',name:'정현우',msg:'선생님, 감사했습니다.',time:'2일 전'}]},
+  choi:{name:'故 최영국',life:'1950. 4. 8 — 2024. 2. 11',av:'ac',ini:'최',hearts:8,msgs:3,trees:0,
+    media:[{type:'photo',label:'사진',date:'2020년',color:'#E8C8C8',ico:'📷'}],
+    tl:[{y:'1950년',t:'경기 성남 출생',s:''}],
+    tr:[{av:'미',name:'최미래',msg:'아버지, 편히 쉬세요.',time:'1주 전'}]}
+};
+const ANN=[
+  {id:'kim',name:'故 김민준',rel:'아버지',month:5,day:14,av:'ag',ini:'김'},
+  {id:'park',name:'故 박순자',rel:'외할머니',month:5,day:18,av:'aa',ini:'박'},
+  {id:'lee',name:'故 이정희',rel:'지인',month:5,day:19,av:'ap',ini:'이'},
+  {id:'choi',name:'故 최영국',rel:'지역 주민',month:6,day:8,av:'ac',ini:'최'},
+];
+const AIPRE={
+  '아버지가 가장 좋아하셨던 것은 무엇인가요?':'텃밭에서 채소를 기르는 걸 정말 좋아했지. 특히 상추랑 고추. 손에 흙 묻히고 있으면 마음이 편했거든.',
+  '자식들에게 하고 싶은 말씀이 있으신가요?':'너희가 건강하고 서로 의지하며 살면 그게 제일이야. 밥은 꼭 챙겨 먹어라.',
+  '젊은 시절 꿈이 무엇이었나요?':'사실 선생님이 되고 싶었어. 형편이 안 돼서 포기했지만, 너희를 가르치는 게 내 인생의 가장 큰 보람이었어.',
+  '가장 행복했던 순간은 언제인가요?':'너희 셋이 밥상에 둘러앉아 있을 때. 그냥 다 같이 있으면 그게 제일 행복했어.'
+};
+
+/* ── IndexedDB ── */
+const DB_NAME='eterna_photos_v2', ST_NAME='photos';
+let db=null;
+
+function initDB(){
+  return new Promise((ok,err)=>{
+    const r=indexedDB.open(DB_NAME,1);
+    r.onupgradeneeded=e=>e.target.result.createObjectStore(ST_NAME,{keyPath:'id',autoIncrement:true});
+    r.onsuccess=e=>{db=e.target.result;ok()};
+    r.onerror=e=>err(e);
+  });
+}
+function dbSave(memId,dataURL,label,date){
+  return new Promise((ok,err)=>{
+    const tx=db.transaction(ST_NAME,'readwrite');
+    tx.objectStore(ST_NAME).add({memId,dataURL,label,date,ts:Date.now()});
+    tx.oncomplete=ok; tx.onerror=err;
+  });
+}
+function dbLoad(memId){
+  return new Promise((ok,err)=>{
+    const tx=db.transaction(ST_NAME,'readonly');
+    const r=tx.objectStore(ST_NAME).getAll();
+    r.onsuccess=()=>ok(r.result.filter(x=>x.memId===memId));
+    r.onerror=err;
+  });
+}
+function dbDel(id){
+  return new Promise((ok,err)=>{
+    const tx=db.transaction(ST_NAME,'readwrite');
+    tx.objectStore(ST_NAME).delete(id);
+    tx.oncomplete=ok; tx.onerror=err;
+  });
+}
+
+/* ── 상태 ── */
+let curScreen='home', curMem='kim', curTab='all', isTyping=false;
+let lbItems=[], lbIdx=0, pendingFiles=[];
+
+/* ── 화면 전환 ── */
+const NAVMAP={home:'nav-home',detail:'nav-detail',calendar:'nav-calendar',plan:'nav-plan',settings:'nav-settings'};
+function goScreen(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  document.getElementById('s-'+name).classList.add('on');
+  document.querySelectorAll('.ni').forEach(n=>{n.querySelector('.nico').classList.remove('on');n.querySelector('.nlbl').classList.remove('on')});
+  const nid=NAVMAP[name];
+  if(nid){const el=document.getElementById(nid);if(el){el.querySelector('.nico').classList.add('on');el.querySelector('.nlbl').classList.add('on')}}
+  document.getElementById('scroll').scrollTop=0;
+  curScreen=name;
+  if(name==='calendar')renderCal();
+}
+function chipSel(el){el.closest('.frow').querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));el.classList.add('on')}
+
+/* ── 추모관 상세 ── */
+async function openDetail(id){
+  curMem=id; curTab='all';
+  const m=MEM[id];
+  document.getElementById('detail-title').textContent=m.name;
+  const tl=m.tl.map(t=>`<div class="tli"><div class="tldot"></div><div class="tlc"><div class="tlt">${t.t}</div>${t.s?`<div class="tls">${t.s}</div>`:''}<div class="tld">${t.y}</div></div></div>`).join('');
+  const tr=m.tr.map(t=>`<div class="tri"><div class="tav2">${t.av}</div><div style="flex:1"><div class="tn">${t.name}</div><div class="tm">${t.msg}</div><div class="tt">${t.time}</div></div></div>`).join('');
+  document.getElementById('detail-content').innerHTML=`
+    <div class="dhero">
+      <div class="dav ${m.av}">${m.ini}</div>
+      <div class="dname">${m.name}</div><div class="ddates">${m.life}</div>
+      <div class="dstats">
+        <div class="ds"><div class="dsn">${m.hearts}</div><div class="dsl">헌화</div></div>
+        <div class="ds"><div class="dsn">${m.msgs}</div><div class="dsl">추모글</div></div>
+        <div class="ds"><div class="dsn">${m.trees}</div><div class="dsl">나무</div></div>
+      </div>
+    </div>
+    <div class="fgrid">
+      <div class="fbtn" onclick="goScreen('ai')"><div class="ficon">🧠</div><div class="flabel">AI 대화</div></div>
+      <div class="fbtn" onclick="goScreen('ar')"><div class="ficon">◈</div><div class="flabel">AR 추모</div></div>
+      <div class="fbtn" onclick="alert('헌화 완료! 감사합니다.')"><div class="ficon">🌸</div><div class="flabel">헌화</div></div>
+      <div class="fbtn" onclick="alert('추모글 작성 준비 중입니다.')"><div class="ficon">✏️</div><div class="flabel">추모글</div></div>
+    </div>
+    <div class="dvd"></div>
+    <div class="dsec" style="padding-top:2px">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 0 0">
+        <div class="dsec-t" style="border:none;margin:0;padding:0">추억 갤러리</div>
+        <div id="gcnt" style="font-size:11px;color:var(--txt3)"></div>
+      </div>
+      <div class="gtabs" style="margin-top:10px">
+        <button class="gtab on" id="gt-all" onclick="switchTab('all')">전체</button>
+        <button class="gtab" id="gt-photo" onclick="switchTab('photo')">사진</button>
+        <button class="gtab" id="gt-video" onclick="switchTab('video')">동영상</button>
+      </div>
+      <div class="ggrid" id="ggrid"></div>
+      <button class="gupload-btn" onclick="openUpload()"><span style="font-size:16px">+</span> 사진 추가하기</button>
+    </div>
+    <div class="dvd" style="margin-top:14px"></div>
+    <div class="dsec"><div class="dsec-t">생애 타임라인</div><div>${tl}</div></div>
+    <div class="dvd"></div>
+    <div class="dsec"><div class="dsec-t">추모글</div><div>${tr}</div></div>
+    <div class="sp"></div>`;
+  goScreen('detail');
+  await renderGallery(id,'all');
+}
+
+/* ── 갤러리 ── */
+async function renderGallery(id,tab){
+  const m=MEM[id];
+  let ups=[];
+  try{ups=await dbLoad(id)}catch(e){console.error(e)}
+  const samples=m.media.map(x=>({...x,isUp:false}));
+  const uploaded=ups.map(u=>({type:'photo',label:u.label||'추억 사진',date:u.date||'날짜 미상',isUp:true,src:u.dataURL,dbId:u.id}));
+  const all=[...samples,...uploaded];
+  const ph=all.filter(x=>x.type==='photo').length, vi=all.filter(x=>x.type==='video').length;
+
+  const gc=document.getElementById('gcnt'); if(gc)gc.textContent=`사진 ${ph} · 동영상 ${vi}`;
+  const gta=document.getElementById('gt-all'); if(gta)gta.textContent=`전체 ${all.length}`;
+  const gtp=document.getElementById('gt-photo'); if(gtp)gtp.textContent=`사진 ${ph}`;
+  const gtv=document.getElementById('gt-video'); if(gtv)gtv.textContent=`동영상 ${vi}`;
+
+  const filtered=tab==='all'?all:tab==='photo'?all.filter(x=>x.type==='photo'):all.filter(x=>x.type==='video');
+  lbItems=filtered;
+  const grid=document.getElementById('ggrid'); if(!grid)return;
+
+  if(!filtered.length){grid.innerHTML=`<div style="grid-column:1/-1;text-align:center;padding:28px 0;color:var(--txt3);font-size:13px">${tab==='video'?'등록된 동영상이 없습니다':'등록된 사진이 없습니다'}</div>`;return}
+
+  grid.innerHTML=filtered.map((item,i)=>{
+    const thumb=item.isUp?`<img src="${item.src}" alt="${item.label}" style="width:100%;height:100%;object-fit:cover;display:block">`:`<div class="gph" style="background:${item.color}20"><span style="font-size:28px">${item.ico}</span><span>${item.label}</span></div>`;
+    const del=item.isUp?`<button class="gdel" onclick="event.stopPropagation();delPhoto(${item.dbId})">✕</button>`:'';
+    const vb=item.type==='video'?`<div class="gvb">▶ ${item.dur||''}</div>`:'';
+    return `<div class="gitem" onclick="openLb(${i})">${thumb}${del}${vb}</div>`;
+  }).join('');
+}
+
+function switchTab(tab){
+  curTab=tab;
+  ['all','photo','video'].forEach(t=>{const el=document.getElementById('gt-'+t);if(el)el.classList.toggle('on',t===tab)});
+  renderGallery(curMem,tab);
+}
+async function delPhoto(dbId){
+  if(!confirm('이 사진을 삭제할까요?'))return;
+  await dbDel(dbId);
+  renderGallery(curMem,curTab);
+}
+
+/* ── 라이트박스 ── */
+function openLb(i){lbIdx=i;renderLb();document.getElementById('lb').classList.add('on');document.body.style.overflow='hidden'}
+function closeLb(){document.getElementById('lb').classList.remove('on');document.body.style.overflow=''}
+function lbNav(d){lbIdx=(lbIdx+d+lbItems.length)%lbItems.length;renderLb()}
+document.getElementById('lb').addEventListener('click',e=>{if(e.target===document.getElementById('lb'))closeLb()});
+document.addEventListener('keydown',e=>{
+  if(!document.getElementById('lb').classList.contains('on'))return;
+  if(e.key==='ArrowLeft')lbNav(-1); if(e.key==='ArrowRight')lbNav(1); if(e.key==='Escape')closeLb();
+});
+function renderLb(){
+  const item=lbItems[lbIdx];
+  document.getElementById('lb-title').textContent=item.label;
+  document.getElementById('lb-date').textContent=item.date;
+  document.getElementById('lb-cnt').textContent=`${lbIdx+1} / ${lbItems.length}`;
+  const med=document.getElementById('lb-media');
+  if(item.isUp){med.innerHTML=`<img src="${item.src}" class="lb-img" alt="${item.label}">`}
+  else if(item.type==='video'){med.innerHTML=`<div style="width:min(360px,88vw);height:200px;background:${item.color}30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border-radius:10px;cursor:pointer" onclick="alert('실제 앱에서는 동영상이 재생됩니다.')"><span style="font-size:48px">${item.ico}</span><div style="display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.55);padding:8px 16px;border-radius:20px"><span style="color:#fff;font-size:20px">▶</span><span style="color:#fff;font-size:13px">${item.dur}</span></div></div>`}
+  else{med.innerHTML=`<div style="width:min(360px,88vw);height:260px;background:${item.color}30;display:flex;align-items:center;justify-content:center;border-radius:10px"><span style="font-size:64px">${item.ico}</span></div>`}
+}
+
+/* ── 업로드 모달 ── */
+// 드롭존 클릭 → file input 열기 (input이 모달 밖에 있으므로 이중 호출 없음)
+document.getElementById('udrop').addEventListener('click',()=>{
+  document.getElementById('ufile').click();
+});
+// 파일 선택
+document.getElementById('ufile').addEventListener('change',function(){
+  handleFiles(Array.from(this.files).filter(f=>f.type.startsWith('image/')));
+});
+// 드래그 앤 드롭
+const udrop=document.getElementById('udrop');
+udrop.addEventListener('dragover',e=>{e.preventDefault();udrop.classList.add('drag')});
+udrop.addEventListener('dragleave',()=>udrop.classList.remove('drag'));
+udrop.addEventListener('drop',e=>{
+  e.preventDefault();udrop.classList.remove('drag');
+  const files=Array.from(e.dataTransfer.files).filter(f=>f.type.startsWith('image/'));
+  if(files.length)handleFiles(files);
+});
+// 모달 바깥 클릭
+document.getElementById('umodal').addEventListener('click',e=>{
+  if(e.target===document.getElementById('umodal'))closeUpload();
+});
+
+function handleFiles(files){
+  if(!files.length)return;
+  pendingFiles=files;
+  const prev=document.getElementById('uprev');
+  prev.innerHTML='';
+  files.slice(0,6).forEach(f=>{
+    const reader=new FileReader();
+    reader.onload=ev=>{
+      const d=document.createElement('div');
+      d.className='uprev-item';
+      d.innerHTML=`<img src="${ev.target.result}" alt="미리보기">`;
+      prev.appendChild(d);
+    };
+    reader.readAsDataURL(f);
+  });
+  document.getElementById('usubmit').disabled=false;
+}
+
+function openUpload(){
+  pendingFiles=[];
+  document.getElementById('uprev').innerHTML='';
+  document.getElementById('ulabel').value='';
+  document.getElementById('udate').value='';
+  document.getElementById('ufile').value='';
+  document.getElementById('usubmit').disabled=true;
+  document.getElementById('umodal').classList.add('on');
+  document.body.style.overflow='hidden';
+}
+function closeUpload(){
+  document.getElementById('umodal').classList.remove('on');
+  document.body.style.overflow='';
+}
+async function doUpload(){
+  if(!pendingFiles.length)return;
+  const label=document.getElementById('ulabel').value.trim()||'추억 사진';
+  const date=document.getElementById('udate').value.trim()||'날짜 미상';
+  const btn=document.getElementById('usubmit');
+  btn.disabled=true; btn.textContent='저장 중…';
+  for(const f of pendingFiles){
+    await new Promise(res=>{
+      const r=new FileReader();
+      r.onload=async ev=>{await dbSave(curMem,ev.target.result,label,date);res()};
+      r.readAsDataURL(f);
+    });
+  }
+  btn.textContent='저장 완료! ✓';
+  setTimeout(async()=>{
+    closeUpload();
+    await renderGallery(curMem,curTab);
+    btn.textContent='갤러리에 추가'; btn.disabled=false;
+  },600);
+}
+
+/* ── 캘린더 ── */
+let calY=2026, calM=5;
+const KMON=['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
+const KMONS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const TODAY=new Date(2026,4,16);
+
+function ddayInfo(month,day){
+  const t=new Date(2026,month-1,day), d=Math.round((t-TODAY)/86400000);
+  if(d===0)return{text:'D-Day',cls:'ddt'};
+  if(d>0&&d<=3)return{text:`D-${d}`,cls:'dds2'};
+  if(d>0&&d<=7)return{text:`D-${d}`,cls:'ddw'};
+  if(d>0)return{text:`D-${d}`,cls:'ddn'};
+  return{text:`D+${Math.abs(d)}`,cls:'ddn'};
+}
+function renderCal(){
+  document.getElementById('calmonlbl').textContent=`${calY}년 ${KMON[calM-1]}`;
+  const fd=new Date(calY,calM-1,1).getDay(), dim=new Date(calY,calM,0).getDate();
+  const evD=new Set(ANN.filter(a=>a.month===calM).map(a=>a.day));
+  const urD=new Set(ANN.filter(a=>{if(a.month!==calM)return false;const t=new Date(2026,a.month-1,a.day);const d=Math.round((t-TODAY)/86400000);return d>=0&&d<=7}).map(a=>a.day));
+  let h='';
+  for(let i=0;i<fd;i++)h+='<div class="cald emp"></div>';
+  for(let d=1;d<=dim;d++){
+    const dow=(fd+d-1)%7, isT=calY===2026&&calM===5&&d===16;
+    let cls='cald';
+    if(dow===0)cls+=' sun'; if(dow===6)cls+=' sat';
+    if(isT)cls+=' tod'; if(evD.has(d))cls+=' hev'; if(urD.has(d))cls+=' urg';
+    h+=`<div class="${cls}" onclick="calClick(${d})">${d}</div>`;
+  }
+  document.getElementById('calgrid').innerHTML=h;
+  const sorted=[...ANN].map(a=>{const t=new Date(2026,a.month-1,a.day);return{...a,diff:Math.round((t-TODAY)/86400000)}}).filter(a=>a.diff>=-30).sort((a,b)=>a.diff-b.diff);
+  document.getElementById('uplist').innerHTML=sorted.map(a=>{
+    const{text,cls}=ddayInfo(a.month,a.day);
+    const bc=a.diff===0?'tod2':a.diff<=7&&a.diff>=0?'urg2':'';
+    return`<div class="evrow" onclick="openDetail('${a.id}')"><div class="evdb ${bc}"><div class="evmon">${KMONS[a.month-1]}</div><div class="evday">${a.day}</div></div><div class="evav ${a.av}">${a.ini}</div><div class="evinfo"><div class="evname">${a.name}</div><div class="evmeta">${a.rel} · ${a.month}월 ${a.day}일</div></div><div class="evdd ${cls}">${text}</div></div>`;
+  }).join('');
+}
+function calNav(d){calM+=d;if(calM>12){calM=1;calY++}if(calM<1){calM=12;calY--}renderCal()}
+function calClick(d){const a=ANN.find(x=>x.month===calM&&x.day===d);if(a)openDetail(a.id)}
+
+/* ── AI 채팅 ── */
+function addMsg(txt,role){
+  const a=document.getElementById('chatmsgs');
+  const d=document.createElement('div');
+  d.className='msg '+(role==='user'?'mu':'mai');
+  d.textContent=txt;
+  a.appendChild(d); a.scrollTop=a.scrollHeight;
+}
+function showDots(){
+  const a=document.getElementById('chatmsgs');
+  const t=document.createElement('div');
+  t.className='typing'; t.id='tdots';
+  t.innerHTML='<div class="tdot"></div><div class="tdot"></div><div class="tdot"></div>';
+  a.appendChild(t); a.scrollTop=a.scrollHeight;
+}
+async function respond(q){
+  if(isTyping)return; isTyping=true; showDots();
+  await new Promise(r=>setTimeout(r,1200));
+  document.getElementById('tdots')?.remove();
+  if(AIPRE[q]){addMsg(AIPRE[q],'ai');isTyping=false;return}
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:'당신은 故 김민준(1942~2021) 어르신의 생전 기록 기반 AI 메모리입니다. 경북 안동 출신, 텃밭을 사랑하셨고 자식 셋을 위해 평생 헌신하셨습니다. 따뜻하고 진솔하게 1인칭으로 3~4문장 이내로 답하세요.',messages:[{role:'user',content:q}]})});
+    const data=await r.json();
+    addMsg(data.content?.[0]?.text||'잠시 생각 중이야…','ai');
+  }catch{addMsg('지금은 조금 힘드네. 잠시 후에 다시 이야기하자꾸나.','ai')}
+  isTyping=false;
+}
+function quickAsk(q){addMsg(q,'user');respond(q)}
+function sendChat(){const i=document.getElementById('chatin');const q=i.value.trim();if(!q||isTyping)return;i.value='';addMsg(q,'user');respond(q)}
+
+/* ── 초기화 ── */
+initDB()
+  .then(()=>console.log('[Æterna] IndexedDB 준비 완료'))
+  .catch(e=>console.error('[Æterna] DB 오류',e));
+</script>
+</body>
+</html>
